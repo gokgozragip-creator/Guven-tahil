@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GÜVEN-TAHIL — Gün 1 Çekirdek Fizik & Kütle Dengesi (v10)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--primary);
+    }
+    header h1 { margin: 0; font-size: 1.24rem; letter-spacing: 0.2px; }
+    header p { margin: 4px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+    .badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: #0f172a;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .full { grid-column: 1 / -1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    label.check {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding-top: 18px;
+    }
+    label small {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-top: 2px;
+    }
+    input, select {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: var(--mono);
+      background: #fff;
+    }
+    input[type="checkbox"] { margin: 0; width: 16px; height: 16px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .kpi .k-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.02rem; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+    .kpi .k-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .alert {
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      margin-top: 8px;
+    }
+    .alert.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+    .alert.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd34d; }
+    .alert.err { background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      margin-top: 8px;
+      min-width: 720px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; font-weight: 600; }
+    .mono { font-family: var(--mono); }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill.pass { background: var(--ok-bg); color: var(--ok); }
+    .pill.fail { background: var(--err-bg); color: var(--err); }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    .hidden { display: none; }
+    .eq-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 9px 12px;
+      font-size: 0.81rem;
+      font-family: var(--mono);
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+    ul.lim-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+    ul.lim-list li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    GÜVEN-TAHIL — Gün 1 Çekirdek Fizik &amp; Kütle Dengesi (v10)
+    <span class="badge">UNCALIBRATED / SYNTHETIC_DEMO</span>
+  </h1>
+  <p>Kalibrasyon uyarısı: Yoğunluk, nem, sıcaklık ve oturma katsayıları kalibrasyon bekleyen varsayımlardır. Kuru madde kaybı = 0 varsayılır; sensör/anomali/ekonomik kayıp modülleri bu sürümde yoktur.</p>
+</header>
+
+<main>
+  <!-- 1. DEPO GEOMETRİSİ -->
+  <section class="card">
+    <h2>1. Depo Geometrisi (geometry_engine)</h2>
+    <div class="grid-2">
+      <label>
+        Depo Tipi
+        <select id="siloType">
+          <option value="cylindrical">Silindirik Depo (V = π·R²·h)</option>
+          <option value="rectangular">Dikdörtgen Depo (Yalnızca Düz Yüzey)</option>
+        </select>
+        <small>Silindirde R; dikdörtgende L ve W zorunludur</small>
+      </label>
+      <label>
+        Yığın Yüzeyi Modu
+        <select id="heapMode">
+          <option value="flat">Düz Yüzey (flat)</option>
+          <option value="peak">Konik Tepe (peak — yalnızca silindirik)</option>
+        </select>
+        <small>Krater modu doğrulanmadığı için kapalıdır</small>
+      </label>
+      <label>
+        Ölçülen Yükseklik Tanımı
+        <select id="heightRef">
+          <option value="mean">Ortalama Doluluk Yüksekliği (h_mean)</option>
+          <option value="apex">Tepe / Zirve Yüksekliği (h_apex)</option>
+        </select>
+        <small>flat + apex reddedilir; mean + peak duvar ve taban sınırı kontrol edilir</small>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="heightReflectsSettlement" />
+        <span>Güncel h oturma içeriyor (M = ρ·V = sabit)</span>
+      </label>
+      <label id="wrapRadius">
+        Yarıçap R (m)
+        <input type="number" id="radius" value="6" step="0.1" min="0.001" />
+        <small>Varsayılan: 6,00 m (silindirik depo)</small>
+      </label>
+      <label id="wrapLength" class="hidden">
+        Uzunluk L (m)
+        <input type="number" id="length" value="20" step="0.5" min="0.001" />
+        <small>Varsayılan: 20,00 m (dikdörtgen depo)</small>
+      </label>
+      <label id="wrapWidth" class="hidden">
+        Genişlik W (m)
+        <input type="number" id="width" value="10" step="0.5" min="0.001" />
+        <small>Varsayılan: 10,00 m (dikdörtgen depo)</small>
+      </label>
+      <label>
+        Maks. Duvar Yüksekliği H<sub>max</sub> (m)
+        <input type="number" id="maxHeight" value="15" step="0.5" min="0.001" />
+        <small>Varsayılan: 15,00 m</small>
+      </label>
+      <label>
+        Başlangıç Yüksekliği h<sub>0</sub> (m)
+        <input type="number" id="hInitial" value="10" step="0.1" min="0" />
+        <small>Varsayılan: 10,00 m (oturma öncesi referans)</small>
+      </label>
+      <label>
+        Güncel Ölçülen Yükseklik h<sub>t</sub> (m)
+        <input type="number" id="hCurrent" value="10" step="0.1" min="0" />
+        <small>Varsayılan: 10,00 m</small>
+      </label>
+      <label>
+        Yığın Şev Açısı θ<sub>r</sub> (derece)
+        <input type="number" id="angleOfRepose" value="28" step="0.5" min="0" max="45" />
+        <small>Varsayılan: 28,00° (kalibrasyon bekleyen varsayım)</small>
+      </label>
+    </div>
+  </section>
+
+  <!-- 2. TAHIL FİZİĞİ -->
+  <section class="card">
+    <h2>2. Tahıl Fiziği (grain_physics — Varsayımsal)</h2>
+    <div class="grid-2">
+      <label>
+        Başlangıç Nem w<sub>0</sub> (kesir, yaş baz)
+        <input type="number" id="wInitial" value="0.13" step="0.005" min="0" max="0.99" />
+        <small>Varsayılan: 0,130 (yaş baz)</small>
+      </label>
+      <label>
+        Giriş Nem w<sub>in</sub> (kesir, yaş baz)
+        <input type="number" id="wIn" value="0.13" step="0.005" min="0" max="0.99" />
+        <small>Varsayılan: 0,130 (yaş baz)</small>
+      </label>
+      <label>
+        Çıkış Nem w<sub>out</sub> (kesir, yaş baz)
+        <input type="number" id="wOut" value="0.13" step="0.005" min="0" max="0.99" />
+        <small>Varsayılan: 0,130 (yaş baz)</small>
+      </label>
+      <label>
+        Güncel Stok Nem w<sub>t</sub> (kesir, yaş baz)
+        <input type="number" id="wCurrent" value="0.13" step="0.005" min="0" max="0.99" />
+        <small>Varsayılan: 0,130 (yaş baz)</small>
+      </label>
+      <label>
+        Referans Yoğunluk ρ<sub>0</sub> (kg/m³)
+        <input type="number" id="rho0" value="780" step="5" min="1" />
+        <small>Varsayılan: 780,00 kg/m³ (kalibrasyon bekler)</small>
+      </label>
+      <label>
+        Nem–Yoğunluk Katsayısı α<sub>w</sub> (kg/m³)
+        <input type="number" id="alphaW" value="-300" step="10" />
+        <small>Varsayılan: -300,00 (kalibrasyon bekler)</small>
+      </label>
+      <label>
+        Oturma / Sıkışma Katsayısı c<sub>s</sub> (kesir)
+        <input type="number" id="compaction" value="0.02" step="0.005" min="0" max="0.5" />
+        <small>Varsayılan: 0,020 (kalibrasyon bekler)</small>
+      </label>
+      <label>
+        Sıcaklık T (°C) &amp; Süre Δt (gün)
+        <div style="display:flex; gap:6px;">
+          <input type="number" id="tempC" value="20" step="1" style="width:50%" title="Sıcaklık (°C)" />
+          <input type="number" id="days" value="0" step="1" min="0" style="width:50%" title="Süre (gün)" />
+        </div>
+        <small>Varsayılan: 20,0 °C, 0 gün (kalibrasyon bekler)</small>
+      </label>
+    </div>
+  </section>
+
+  <!-- 3. KÜTLE DENGESİ -->
+  <section class="card full">
+    <h2>3. Kütle Dengesi Girdileri (mass_balance — Islak Kütle, kg)</h2>
+    <div class="grid-3">
+      <label>
+        Başlangıç Stoku m<sub>0</sub> (kg, w<sub>0</sub>)
+        <input type="number" id="mStart" value="882159.21" step="100" min="0" />
+        <small>Varsayılan: 882.159,21 kg (π·6²·10·780 ile uyumlu)</small>
+      </label>
+      <label>
+        Ürün Girişi m<sub>in</sub> (kg, w<sub>in</sub>)
+        <input type="number" id="mIn" value="0" step="1000" min="0" />
+        <small>Varsayılan: 0,00 kg</small>
+      </label>
+      <label>
+        Ürün Çıkışı m<sub>out</sub> (kg, w<sub>out</sub>)
+        <input type="number" id="mOut" value="0" step="1000" min="0" />
+        <small>Varsayılan: 0,00 kg</small>
+      </label>
+    </div>
+  </section>
+
+  <!-- 4. CANLI HESAPLAMA SONUÇLARI -->
+  <section class="card full">
+    <h2>4. Canlı Hesaplama Sonuçları <button type="button" id="btnRunTests">Testleri Yeniden Çalıştır</button></h2>
+    <div id="validationBox"></div>
+    <div class="grid-4" id="kpiGrid" style="margin-top:10px;"></div>
+    <div class="eq-box" id="detailBox"></div>
+  </section>
+
+  <!-- 5. VARSAYIMLAR VE SINIRLILIKLAR -->
+  <section class="card full">
+    <h2>5. Varsayımlar ve Sınırlılıklar</h2>
+    <ul class="lim-list">
+      <li><strong>Kalibrasyon durumu:</strong> Yoğunluk (ρ<sub>0</sub>), nem–yoğunluk eğimi (α<sub>w</sub>), termal çarpan ve oturma katsayısı (c<sub>s</sub>) deneysel sabit değil, kalibrasyon bekleyen varsayımlardır.</li>
+      <li><strong>Oturma fiziği (M = ρ·V = sabit):</strong> s = c<sub>s</sub>·(1 − e<sup>−Δt/30</sup>). <code>heightReflectsSettlement=true</code> iken girilen hacim oturma sonrası hacim kabul edilir ve yoğunluk 1/(1−s) ile düzeltilir; <code>false</code> iken oturma sonrası hacim V<sub>pre</sub>·(1−s) hesaplanır ve kütle hesabında kullanılır. İki yaklaşım aynı fiziksel koşulda aynı kütleyi üretir.</li>
+      <li><strong>Nem uzlaştırması:</strong> Güncel nemden türetilen su kazanımı/kayıp değeri ölçülmüş buharlaşma değildir; <em>nem durumu uzlaştırmasıdır</em>.</li>
+      <li><strong>Kuru madde kaybı:</strong> Bu sürümde kuru madde kaybı <strong>0 kg</strong> kabul edilir; biyolojik veya mekanik kuru madde kaybı modellenmez ve tespit edildiği iddia edilmez.</li>
+      <li><strong>Model tutarsızlığı:</strong> Geometrik kütle ile kütle dengesi arasındaki fark yalnızca <em>model sonuçları arasındaki tutarsızlıktır</em>; otomatik eşitlenmez ve hırsızlık/kesin ürün kaybı iddiası oluşturmaz.</li>
+    </ul>
+  </section>
+
+  <!-- 6. OTOMATİK TEST SONUÇLARI -->
+  <section class="card full">
+    <h2>6. Otomatik Test Sonuçları (<span id="testSummary"></span>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:65px;">Kod</th>
+            <th style="width:145px;">Modül</th>
+            <th style="width:300px;">Test Tanımı</th>
+            <th style="width:85px;">Durum</th>
+            <th>Beklenen / Gerçekleşen Ayrıntı</th>
+          </tr>
+        </thead>
+        <tbody id="testBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+function requireFinite(val, name) {
+  if (typeof val !== "number" || !Number.isFinite(val)) {
+    throw new Error(`Geçersiz sayısal değer (${name}): sonlu bir sayı olmalıdır.`);
+  }
+}
+
+/* ============================================================================
+ * MODÜL 1: geometry_engine
+ * ============================================================================ */
+const GeometryEngine = (() => {
+  function calculateVolume(params) {
+    const {
+      type = "cylindrical",
+      radius = 0,
+      length = 0,
+      width = 0,
+      maxHeight = 15,
+      fillHeight = 0,
+      heapMode = "flat",
+      heightRef = "mean",
+      angleOfReposeDeg = 28
+    } = params;
+
+    for (const [k, v] of Object.entries({ maxHeight, fillHeight, angleOfReposeDeg })) {
+      requireFinite(v, k);
+    }
+    if (maxHeight <= 0) throw new Error("H_max pozitif olmalıdır.");
+    if (fillHeight < 0) throw new Error("Doluluk yüksekliği negatif olamaz.");
+    if (fillHeight > maxHeight) throw new Error(`Kapasite aşımı: h (${fillHeight} m) > H_max (${maxHeight} m).`);
+    if (angleOfReposeDeg < 0 || angleOfReposeDeg > 45) throw new Error("Şev açısı [0, 45] derece olmalıdır.");
+    if (heapMode === "crater") throw new Error("Krater modu doğrulanmadığı için kapalıdır.");
+    if (!["flat", "peak"].includes(heapMode)) throw new Error(`Geçersiz yığın modu: ${heapMode}`);
+    if (!["mean", "apex"].includes(heightRef)) throw new Error(`Geçersiz yükseklik tanımı: ${heightRef}`);
+    if (heapMode === "flat" && heightRef === "apex") {
+      throw new Error("Geçersiz kombinasyon: düz yüzey (flat) modunda tepe yüksekliği (apex) kullanılamaz.");
+    }
+
+    let baseArea = 0;
+    let modelLabel = "flat";
+
+    if (type === "cylindrical") {
+      requireFinite(radius, "radius");
+      if (radius <= 0) throw new Error("Silindirik depo için R > 0 olmalıdır.");
+      baseArea = Math.PI * radius * radius;
+      modelLabel = heapMode === "peak" ? "conical_peak" : "cylindrical_flat";
+    } else if (type === "rectangular") {
+      requireFinite(length, "length");
+      requireFinite(width, "width");
+      if (length <= 0 || width <= 0) throw new Error("Dikdörtgen depo için L > 0 ve W > 0 olmalıdır.");
+      if (heapMode !== "flat") {
+        throw new Error(`Doğrulanmamış geometri: dikdörtgen depoda '${heapMode}' kapalıdır; yalnızca 'flat' desteklenir.`);
+      }
+      baseArea = length * width;
+      modelLabel = "rectangular_flat";
+    } else {
+      throw new Error(`Geçersiz depo tipi: ${type}`);
+    }
+
+    const maxVolume = baseArea * maxHeight;
+    let effectiveVolume = 0;
+    let surfaceCorrection = 0;
+    let effectiveMeanHeight = 0;
+    let computedApexHeight = fillHeight;
+    let baseLayerHeight = fillHeight;
+
+    if (heapMode === "flat") {
+      effectiveVolume = baseArea * fillHeight;
+      surfaceCorrection = 0;
+      effectiveMeanHeight = fillHeight;
+      computedApexHeight = fillHeight;
+      baseLayerHeight = fillHeight;
+    } else {
+      const tanTheta = Math.tan((angleOfReposeDeg * Math.PI) / 180);
+      const coneHeight = fillHeight > 0 ? radius * tanTheta : 0;
+      const coneVolume = (1 / 3) * baseArea * coneHeight;
+
+      if (heightRef === "mean") {
+        const rawBaseLayerHeight = fillHeight - coneHeight / 3;
+        if (rawBaseLayerHeight < -1e-9) {
+          throw new Error(
+            `Fiziksel olarak geçersiz geometri (mean + peak): taban tabakası negatif (${rawBaseLayerHeight.toFixed(3)} m).`
+          );
+        }
+        baseLayerHeight = rawBaseLayerHeight < 0 ? 0 : rawBaseLayerHeight;
+
+        const hApexFromMean = fillHeight + (2 / 3) * coneHeight;
+        if (hApexFromMean > maxHeight + 1e-9) {
+          throw new Error(`Duvar sınırı aşımı: h_apex (${hApexFromMean.toFixed(2)} m) > H_max (${maxHeight} m).`);
+        }
+        effectiveVolume = baseArea * fillHeight;
+        surfaceCorrection = 0;
+        effectiveMeanHeight = fillHeight;
+        computedApexHeight = hApexFromMean;
+      } else {
+        const baseH = fillHeight - coneHeight;
+        if (baseH < 0) {
+          throw new Error(`Tepe yüksekliği şev geometrisiyle tutarsız: taban yüksekliği negatif (${baseH.toFixed(2)} m).`);
+        }
+        baseLayerHeight = baseH;
+        effectiveVolume = baseArea * baseH + coneVolume;
+        surfaceCorrection = coneVolume;
+        effectiveMeanHeight = effectiveVolume / baseArea;
+        computedApexHeight = fillHeight;
+      }
+    }
+
+    if (!Number.isFinite(effectiveVolume) || effectiveVolume < 0) {
+      throw new Error(`Fiziksel olarak geçersiz hacim: ${effectiveVolume}.`);
+    }
+    if (effectiveVolume > maxVolume + 1e-6) {
+      throw new Error(`Kapasite aşımı: V_eff (${effectiveVolume.toFixed(2)} m³) > V_max (${maxVolume.toFixed(2)} m³).`);
+    }
+
+    return {
+      type,
+      modelLabel,
+      heightRef,
+      baseArea,
+      surfaceCorrection,
+      effectiveVolume,
+      effectiveMeanHeight,
+      computedApexHeight,
+      baseLayerHeight,
+      maxVolume,
+      fillRatio: effectiveVolume / maxVolume
+    };
+  }
+
+  return Object.freeze({ calculateVolume });
+})();
+
+/* ============================================================================
+ * MODÜL 2: grain_physics
+ * ============================================================================ */
+const GrainPhysics = (() => {
+  function assertMoisture(w, name) {
+    requireFinite(w, name);
+    if (w < 0 || w >= 1) throw new Error(`Geçersiz nem (${name}): [0, 1) aralığında olmalıdır.`);
+  }
+
+  function splitWetMass(wetMassKg, moistureWb) {
+    requireFinite(wetMassKg, "wetMassKg");
+    if (wetMassKg < 0) throw new Error("Islak kütle negatif olamaz.");
+    assertMoisture(moistureWb, "moistureWb");
+    const dryMassKg = wetMassKg * (1 - moistureWb);
+    const waterMassKg = wetMassKg * moistureWb;
+    return { wetMassKg, dryMassKg, waterMassKg };
+  }
+
+  function wetMassFromDry(dryMassKg, moistureWb) {
+    requireFinite(dryMassKg, "dryMassKg");
+    if (dryMassKg < 0) throw new Error("Kuru madde kütlesi negatif olamaz.");
+    assertMoisture(moistureWb, "moistureWb");
+    const wetMassKg = dryMassKg / (1 - moistureWb);
+    const waterMassKg = wetMassKg - dryMassKg;
+    return { wetMassKg, dryMassKg, waterMassKg };
+  }
+
+  function computeSettlement(params) {
+    const {
+      compactionMax = 0.02,
+      days = 0,
+      referenceVolumeM3 = 0,
+      heightReflectsSettlement = false
+    } = params;
+
+    for (const [k, v] of Object.entries({ compactionMax, days, referenceVolumeM3 })) {
+      requireFinite(v, k);
+    }
+    if (compactionMax < 0 || compactionMax >= 0.5) throw new Error("compactionMax [0, 0.5) olmalıdır.");
+    if (days < 0) throw new Error("days negatif olamaz.");
+    if (referenceVolumeM3 < 0) throw new Error("referenceVolumeM3 negatif olamaz.");
+
+    const settlementRatio = compactionMax * (1 - Math.exp(-days / 30));
+    const factor = 1 - settlementRatio;
+
+    const referenceGeometricVolumeM3 = heightReflectsSettlement
+      ? (factor > 0 ? referenceVolumeM3 / factor : referenceVolumeM3)
+      : referenceVolumeM3;
+    const postSettlementVolumeM3 = heightReflectsSettlement
+      ? referenceVolumeM3
+      : referenceVolumeM3 * factor;
+
+    const densityMultiplier = factor > 0 ? 1 / factor : 1;
+    const volumeUsedInMassM3 = postSettlementVolumeM3;
+
+    return {
+      settlementRatio,
+      referenceGeometricVolumeM3,
+      postSettlementVolumeM3,
+      volumeUsedInMassM3,
+      densityMultiplier,
+      heightReflectsSettlement
+    };
+  }
+
+  function estimateBulkDensity(params) {
+    const {
+      moistureWb = 0.13,
+      rho0 = 780,
+      wRef = 0.13,
+      alphaW = -300,
+      compactionMax = 0.02,
+      days = 0,
+      tempC = 20,
+      heightReflectsSettlement = false,
+      referenceVolumeM3 = 1
+    } = params;
+
+    assertMoisture(moistureWb, "moistureWb");
+    assertMoisture(wRef, "wRef");
+    for (const [k, v] of Object.entries({ rho0, alphaW, compactionMax, days, tempC, referenceVolumeM3 })) {
+      requireFinite(v, k);
+    }
+    if (rho0 <= 0) throw new Error("rho0 pozitif olmalıdır.");
+    if (tempC < -40 || tempC > 80) throw new Error("tempC [-40, 80] °C aralığında olmalıdır.");
+
+    const thermalFactor = 1 - 0.0002 * (tempC - 20);
+    const moistureAdjusted = rho0 + alphaW * (moistureWb - wRef);
+    if (moistureAdjusted <= 0) throw new Error("Nem düzeltmeli yoğunluk pozitif değil.");
+
+    const baseDensity = moistureAdjusted * thermalFactor;
+    const settlement = computeSettlement({
+      compactionMax,
+      days,
+      referenceVolumeM3,
+      heightReflectsSettlement
+    });
+
+    const apparentDensity = baseDensity * settlement.densityMultiplier;
+    if (!Number.isFinite(apparentDensity) || apparentDensity <= 0) {
+      throw new Error("Hesaplanan görünür yoğunluk geçersiz.");
+    }
+
+    return {
+      baseDensity,
+      apparentDensity,
+      effectiveDensity: apparentDensity,
+      settlementRatio: settlement.settlementRatio,
+      referenceGeometricVolumeM3: settlement.referenceGeometricVolumeM3,
+      postSettlementVolumeM3: settlement.postSettlementVolumeM3,
+      volumeUsedInMassM3: settlement.volumeUsedInMassM3,
+      densityMultiplier: settlement.densityMultiplier,
+      heightReflectsSettlement,
+      isUncalibratedAssumption: true
+    };
+  }
+
+  return Object.freeze({ splitWetMass, wetMassFromDry, computeSettlement, estimateBulkDensity });
+})();
+
+/* ============================================================================
+ * MODÜL 3: mass_balance
+ * ============================================================================ */
+const MassBalance = (() => {
+  function computeBalance(params) {
+    const {
+      startWetKg,
+      inWetKg,
+      outWetKg,
+      wInitial,
+      wIn,
+      wOut,
+      wCurrent
+    } = params;
+
+    for (const [k, v] of Object.entries({ startWetKg, inWetKg, outWetKg })) {
+      requireFinite(v, k);
+      if (v < 0) throw new Error(`${k} negatif olamaz.`);
+    }
+
+    const startSplit = GrainPhysics.splitWetMass(startWetKg, wInitial);
+    const inSplit = GrainPhysics.splitWetMass(inWetKg, wIn);
+    const outSplit = GrainPhysics.splitWetMass(outWetKg, wOut);
+
+    const availableDryKg = startSplit.dryMassKg + inSplit.dryMassKg;
+    const expectedDryKg = availableDryKg - outSplit.dryMassKg;
+    if (expectedDryKg < -1e-6) {
+      throw new Error(`İmkânsız kuru madde çıkışı: çıkış (${outSplit.dryMassKg.toFixed(2)} kg) mevcut kuru maddeyi (${availableDryKg.toFixed(2)} kg) aşıyor.`);
+    }
+    const safeDryKg = Math.max(0, expectedDryKg);
+
+    const availableWaterKg = startSplit.waterMassKg + inSplit.waterMassKg;
+    const waterAfterOutKg = availableWaterKg - outSplit.waterMassKg;
+    if (waterAfterOutKg < -1e-6) {
+      throw new Error(`İmkânsız su çıkışı: çıkış suyu (${outSplit.waterMassKg.toFixed(2)} kg) mevcut su envanterini (${availableWaterKg.toFixed(2)} kg) aşıyor.`);
+    }
+    const safeWaterAfterOutKg = Math.max(0, waterAfterOutKg);
+
+    const targetWetKg = GrainPhysics.wetMassFromDry(safeDryKg, wCurrent).wetMassKg;
+    const targetWaterKg = targetWetKg - safeDryKg;
+    const netWaterReconciliationDelta = targetWaterKg - safeWaterAfterOutKg;
+
+    const waterGainKg = netWaterReconciliationDelta > 0 ? netWaterReconciliationDelta : 0;
+    const waterLossKg = netWaterReconciliationDelta < 0 ? -netWaterReconciliationDelta : 0;
+    const dryMatterLossKg = 0;
+
+    const reconciliationLabel =
+      waterLossKg > 1e-6 ? "NEM_UZLASTIRMA_SU_AZALMASI (Ölçülmüş buharlaşma değildir)" :
+      waterGainKg > 1e-6 ? "NEM_UZLASTIRMA_SU_ARTISI" :
+      "DENGE";
+
+    return {
+      startSplit,
+      inSplit,
+      outSplit,
+      availableDryKg,
+      expectedDryKg: safeDryKg,
+      availableWaterKg,
+      waterAfterOutKg: safeWaterAfterOutKg,
+      expectedWaterKg: targetWaterKg,
+      expectedWetKg: targetWetKg,
+      waterGainKg,
+      waterLossKg,
+      dryMatterLossKg,
+      dryMatterLossAssumedZero: true,
+      reconciliationLabel
+    };
+  }
+
+  return Object.freeze({ computeBalance });
+})();
+
+/* ============================================================================
+ * OTOMATİK BİRİM TEST PAKETİ (54 Test — Yalnızca C-02 v10'da güncellendi)
+ * ============================================================================ */
+const TestRunner = (() => {
+  const approx = (a, b, tol = 1e-3) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+  const r2 = v => Number.isFinite(v) ? v.toFixed(2) : String(v);
+
+  function expectThrow(fn, label) {
+    try {
+      fn();
+      return { pass: false, detail: `Beklenen: hata | Gerçekleşen: hata oluşmadı (${label})` };
+    } catch (e) {
+      return { pass: true, detail: `Beklenen: hata | Gerçekleşen: "${e.message}"` };
+    }
+  }
+
+  function runAll() {
+    const defs = [
+      // Geometri (19)
+      { id: "G-01", mod: "geometry_engine", name: "Sıfır dolulukta hacim 0 m³", fn: () => {
+        const v = GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: 0 }).effectiveVolume;
+        return { pass: approx(v, 0), detail: `Beklenen: 0,00 | Gerçekleşen: ${r2(v)}` };
+      }},
+      { id: "G-02", mod: "geometry_engine", name: "Silindirik düz hacim = π·6²·10", fn: () => {
+        const exp = Math.PI * 36 * 10;
+        const v = GeometryEngine.calculateVolume({ type: "cylindrical", radius: 6, maxHeight: 15, fillHeight: 10, heapMode: "flat" }).effectiveVolume;
+        return { pass: approx(v, exp), detail: `Beklenen: ${r2(exp)} | Gerçekleşen: ${r2(v)}` };
+      }},
+      { id: "G-03", mod: "geometry_engine", name: "Dikdörtgen düz hacim = 20·10·6 = 1200 m³", fn: () => {
+        const v = GeometryEngine.calculateVolume({ type: "rectangular", length: 20, width: 10, maxHeight: 15, fillHeight: 6, heapMode: "flat" }).effectiveVolume;
+        return { pass: approx(v, 1200), detail: `Beklenen: 1200,00 | Gerçekleşen: ${r2(v)}` };
+      }},
+      { id: "G-04", mod: "geometry_engine", name: "Maksimum dolulukta fillRatio = 1,00", fn: () => {
+        const r = GeometryEngine.calculateVolume({ radius: 5, maxHeight: 12, fillHeight: 12, heapMode: "flat" }).fillRatio;
+        return { pass: approx(r, 1.0, 1e-6), detail: `Beklenen: 1,00 | Gerçekleşen: ${r2(r)}` };
+      }},
+      { id: "G-05", mod: "geometry_engine", name: "Apex tepe formülü sayısal doğrulama (R=5, h=10, θ=20°)", fn: () => {
+        const R = 5, h = 10, deg = 20, A = Math.PI * R * R, hc = R * Math.tan(deg * Math.PI / 180);
+        const exp = A * (h - hc) + (1 / 3) * A * hc;
+        const g = GeometryEngine.calculateVolume({ radius: R, maxHeight: 20, fillHeight: h, heapMode: "peak", heightRef: "apex", angleOfReposeDeg: deg });
+        return { pass: approx(g.effectiveVolume, exp), detail: `Beklenen: ${r2(exp)} | Gerçekleşen: ${r2(g.effectiveVolume)}` };
+      }},
+      { id: "G-06", mod: "geometry_engine", name: "Dikdörtgen depoda peak modu reddedilir", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ type: "rectangular", length: 12, width: 8, maxHeight: 20, fillHeight: 8, heapMode: "peak" }), "rect peak") },
+      { id: "G-07", mod: "geometry_engine", name: "Doluluk yüksekliği H_max aşarsa hata fırlatır", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: 16 }), "h > H_max") },
+      { id: "G-08", mod: "geometry_engine", name: "Apex modunda negatif taban yüksekliği reddedilir", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 8, maxHeight: 20, fillHeight: 2, heapMode: "peak", heightRef: "apex", angleOfReposeDeg: 40 }), "baseH < 0") },
+      { id: "G-09", mod: "geometry_engine", name: "mean + peak hacme ikinci düzeltme eklemez", fn: () => {
+        const g = GeometryEngine.calculateVolume({ radius: 6, maxHeight: 20, fillHeight: 10, heapMode: "peak", heightRef: "mean", angleOfReposeDeg: 35 });
+        const exp = Math.PI * 36 * 10;
+        return { pass: approx(g.effectiveVolume, exp) && g.surfaceCorrection === 0, detail: `Beklenen: ${r2(exp)} | Gerçekleşen: ${r2(g.effectiveVolume)}` };
+      }},
+      { id: "G-10", mod: "geometry_engine", name: "effectiveMeanHeight = effectiveVolume / baseArea", fn: () => {
+        const g = GeometryEngine.calculateVolume({ radius: 6, maxHeight: 25, fillHeight: 12, heapMode: "peak", heightRef: "apex", angleOfReposeDeg: 25 });
+        const exp = g.effectiveVolume / g.baseArea;
+        return { pass: approx(g.effectiveMeanHeight, exp, 1e-6), detail: `Beklenen: ${exp.toFixed(4)} | Gerçekleşen: ${g.effectiveMeanHeight.toFixed(4)}` };
+      }},
+      { id: "G-11", mod: "geometry_engine", name: "Krater modu kapalı olduğu için hata fırlatır", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: 8, heapMode: "crater" }), "crater closed") },
+      { id: "G-12", mod: "geometry_engine", name: "Silindirik modda NaN L/W engellemez", fn: () => {
+        const g = GeometryEngine.calculateVolume({ type: "cylindrical", radius: 4, length: NaN, width: NaN, maxHeight: 10, fillHeight: 5 });
+        return { pass: approx(g.effectiveVolume, Math.PI * 80), detail: `Beklenen: ${r2(Math.PI * 80)} | Gerçekleşen: ${r2(g.effectiveVolume)}` };
+      }},
+      { id: "G-13", mod: "geometry_engine", name: "Dikdörtgen modda NaN R engellemez", fn: () => {
+        const g = GeometryEngine.calculateVolume({ type: "rectangular", radius: NaN, length: 10, width: 4, maxHeight: 10, fillHeight: 5 });
+        return { pass: approx(g.effectiveVolume, 200), detail: `Beklenen: 200,00 | Gerçekleşen: ${r2(g.effectiveVolume)}` };
+      }},
+      { id: "G-14", mod: "geometry_engine", name: "Çok küçük ve büyük silindirlerde sonlu hacim", fn: () => {
+        const s = GeometryEngine.calculateVolume({ radius: 0.05, maxHeight: 0.2, fillHeight: 0.1 }).effectiveVolume;
+        const l = GeometryEngine.calculateVolume({ radius: 200, maxHeight: 500, fillHeight: 250 }).effectiveVolume;
+        return { pass: Number.isFinite(s) && s > 0 && Number.isFinite(l) && l > 0, detail: `Küçük=${s.toFixed(6)} | Büyük=${r2(l)}` };
+      }},
+      { id: "G-15", mod: "geometry_engine", name: "mean + peak duvar sınırı (h_apex > H_max) reddedilir", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 6, maxHeight: 12, fillHeight: 11, heapMode: "peak", heightRef: "mean", angleOfReposeDeg: 35 }), "h_apex > H_max") },
+      { id: "G-16", mod: "geometry_engine", name: "mean + peak h_apex = h_mean + (2/3)R·tanθ", fn: () => {
+        const R = 6, hMean = 10, deg = 25, expApex = hMean + (2 / 3) * R * Math.tan(deg * Math.PI / 180);
+        const g = GeometryEngine.calculateVolume({ radius: R, maxHeight: 20, fillHeight: hMean, heapMode: "peak", heightRef: "mean", angleOfReposeDeg: deg });
+        return { pass: approx(g.computedApexHeight, expApex, 1e-6), detail: `Beklenen: ${expApex.toFixed(4)} | Gerçekleşen: ${g.computedApexHeight.toFixed(4)}` };
+      }},
+      { id: "G-17", mod: "geometry_engine", name: "flat + apex kombinasyonu reddedilir", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: 10, heapMode: "flat", heightRef: "apex" }), "flat + apex") },
+      { id: "G-18", mod: "geometry_engine", name: "mean + peak modunda negatif taban tabakası reddedilir", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 10, maxHeight: 20, fillHeight: 1.0, heapMode: "peak", heightRef: "mean", angleOfReposeDeg: 40 }), "mean + peak negative baseLayerHeight") },
+      { id: "G-19", mod: "geometry_engine", name: "Geçerli mean + peak geometrisinde taban tabakası pozitif", fn: () => {
+        const R = 6, hMean = 10, deg = 25;
+        const expBase = hMean - (1 / 3) * R * Math.tan(deg * Math.PI / 180);
+        const g = GeometryEngine.calculateVolume({ radius: R, maxHeight: 20, fillHeight: hMean, heapMode: "peak", heightRef: "mean", angleOfReposeDeg: deg });
+        return { pass: g.baseLayerHeight > 0 && approx(g.baseLayerHeight, expBase, 1e-6), detail: `Beklenen: ${expBase.toFixed(4)} m | Gerçekleşen: ${g.baseLayerHeight.toFixed(4)} m` };
+      }},
+
+      // Fizik & Oturma (19)
+      { id: "P-01", mod: "grain_physics", name: "splitWetMass: 1000 kg @ w=0,14 -> dry=860, water=140", fn: () => {
+        const s = GrainPhysics.splitWetMass(1000, 0.14);
+        return { pass: approx(s.dryMassKg, 860) && approx(s.waterMassKg, 140), detail: `Beklenen: 860/140 | Gerçekleşen: ${r2(s.dryMassKg)}/${r2(s.waterMassKg)}` };
+      }},
+      { id: "P-02", mod: "grain_physics", name: "wetMassFromDry: dry=860 @ w=0,12 -> wet=977,27", fn: () => {
+        const exp = 860 / 0.88;
+        const s = GrainPhysics.wetMassFromDry(860, 0.12);
+        return { pass: approx(s.wetMassKg, exp), detail: `Beklenen: ${r2(exp)} | Gerçekleşen: ${r2(s.wetMassKg)}` };
+      }},
+      { id: "P-03", mod: "grain_physics", name: "Oturma öncesi ve sonrası kütle korunumu (M = ρ·V)", fn: () => {
+        const Vpre = 1000;
+        const dPre = GrainPhysics.estimateBulkDensity({
+          compactionMax: 0.04,
+          days: 30,
+          heightReflectsSettlement: false,
+          referenceVolumeM3: Vpre
+        });
+        const hasPostVol = Number.isFinite(dPre.postSettlementVolumeM3) && dPre.postSettlementVolumeM3 > 0;
+        if (!hasPostVol) {
+          return { pass: false, detail: `postSettlementVolumeM3 geçersiz: ${dPre.postSettlementVolumeM3}` };
+        }
+        const dPost = GrainPhysics.estimateBulkDensity({
+          compactionMax: 0.04,
+          days: 30,
+          heightReflectsSettlement: true,
+          referenceVolumeM3: dPre.postSettlementVolumeM3
+        });
+        const mPre = dPre.baseDensity * dPre.referenceGeometricVolumeM3;
+        const mPost = dPost.apparentDensity * dPost.volumeUsedInMassM3;
+        return {
+          pass: approx(mPre, mPost, 1e-3),
+          detail: `V_post=${r2(dPre.postSettlementVolumeM3)} m³ | M_pre=${r2(mPre)} kg | M_post=${r2(mPost)} kg`
+        };
+      }},
+      { id: "P-04", mod: "grain_physics", name: "Oturmada hacim azalırken görünür yoğunluk artar", fn: () => {
+        const d = GrainPhysics.estimateBulkDensity({ compactionMax: 0.04, days: 30, heightReflectsSettlement: false, referenceVolumeM3: 1000 });
+        return { pass: d.postSettlementVolumeM3 < 1000 && d.apparentDensity > d.baseDensity, detail: `V_post=${r2(d.postSettlementVolumeM3)} | ρ_app=${r2(d.apparentDensity)} > ρ_base=${r2(d.baseDensity)}` };
+      }},
+      { id: "P-05", mod: "grain_physics", name: "NaN alphaW hata fırlatır", fn: () => expectThrow(() => GrainPhysics.estimateBulkDensity({ alphaW: NaN }), "NaN alphaW") },
+      { id: "P-06", mod: "grain_physics", name: "Infinity rho0 hata fırlatır", fn: () => expectThrow(() => GrainPhysics.estimateBulkDensity({ rho0: Infinity }), "Inf rho0") },
+      { id: "P-07", mod: "grain_physics", name: "w=1,0 ve w=-0,01 hata fırlatır", fn: () => {
+        const t1 = expectThrow(() => GrainPhysics.splitWetMass(100, 1.0), "w=1");
+        const t2 = expectThrow(() => GrainPhysics.splitWetMass(100, -0.01), "w=-0.01");
+        return { pass: t1.pass && t2.pass, detail: `w=1:${t1.pass} | w=-0.01:${t2.pass}` };
+      }},
+      { id: "P-08", mod: "grain_physics", name: "Sıcaklık 35°C yoğunluğu 10°C'den düşük üretir", fn: () => {
+        const d35 = GrainPhysics.estimateBulkDensity({ tempC: 35 }).apparentDensity;
+        const d10 = GrainPhysics.estimateBulkDensity({ tempC: 10 }).apparentDensity;
+        return { pass: d35 < d10, detail: `35°C: ${r2(d35)} < 10°C: ${r2(d10)}` };
+      }},
+      { id: "P-09", mod: "grain_physics", name: "Sıfır nem sınırında dry=wet, water=0", fn: () => {
+        const s = GrainPhysics.splitWetMass(2500, 0);
+        return { pass: approx(s.dryMassKg, 2500) && approx(s.waterMassKg, 0), detail: `Beklenen: 2500/0 | Gerçekleşen: ${r2(s.dryMassKg)}/${r2(s.waterMassKg)}` };
+      }},
+      { id: "P-10", mod: "grain_physics", name: "Negatif gün sayısı hata fırlatır", fn: () => expectThrow(() => GrainPhysics.estimateBulkDensity({ days: -1 }), "days < 0") },
+      { id: "P-11", mod: "grain_physics", name: "Oturma oranı 0 iken yoğunluk ve hacim değişmez", fn: () => {
+        const d = GrainPhysics.estimateBulkDensity({ compactionMax: 0, days: 60, heightReflectsSettlement: true, referenceVolumeM3: 1000 });
+        return { pass: approx(d.apparentDensity, d.baseDensity, 1e-9) && approx(d.volumeUsedInMassM3, 1000, 1e-9), detail: `ρ=${r2(d.apparentDensity)} | V=${r2(d.volumeUsedInMassM3)}` };
+      }},
+      { id: "P-12", mod: "grain_physics", name: "Oturma etkisi iki kez uygulanmaz (multiplier=1/(1-s))", fn: () => {
+        const s = 0.02 * (1 - Math.exp(-1));
+        const expMult = 1 / (1 - s);
+        const d = GrainPhysics.estimateBulkDensity({ moistureWb: 0.13, rho0: 780, wRef: 0.13, compactionMax: 0.02, days: 30, tempC: 20, heightReflectsSettlement: true, referenceVolumeM3: 1000 });
+        return { pass: approx(d.densityMultiplier, expMult, 1e-6), detail: `Beklenen: ${expMult.toFixed(5)} | Gerçekleşen: ${d.densityMultiplier.toFixed(5)}` };
+      }},
+      { id: "P-13", mod: "grain_physics", name: "Negatif compactionMax hata fırlatır", fn: () => expectThrow(() => GrainPhysics.estimateBulkDensity({ compactionMax: -0.01 }), "compaction < 0") },
+      { id: "P-14", mod: "grain_physics", name: "Infinity referenceVolumeM3 hata fırlatır", fn: () => expectThrow(() => GrainPhysics.computeSettlement({ compactionMax: 0.02, days: 10, referenceVolumeM3: Infinity }), "Inf volume") },
+      { id: "P-15", mod: "grain_physics", name: "İki yükseklik referansı aynı fiziksel koşulda aynı kütleyi üretir", fn: () => {
+        const Vpre = 1200;
+        const s = GrainPhysics.computeSettlement({ compactionMax: 0.05, days: 30, referenceVolumeM3: Vpre, heightReflectsSettlement: false });
+        const dFalse = GrainPhysics.estimateBulkDensity({ compactionMax: 0.05, days: 30, heightReflectsSettlement: false, referenceVolumeM3: Vpre });
+        const dTrue = GrainPhysics.estimateBulkDensity({ compactionMax: 0.05, days: 30, heightReflectsSettlement: true, referenceVolumeM3: s.postSettlementVolumeM3 });
+        const mFalse = dFalse.apparentDensity * dFalse.volumeUsedInMassM3;
+        const mTrue = dTrue.apparentDensity * dTrue.volumeUsedInMassM3;
+        return { pass: approx(mFalse, mTrue, 1e-3), detail: `false=${r2(mFalse)} | true=${r2(mTrue)}` };
+      }},
+      { id: "P-16", mod: "grain_physics", name: "Nem/sıcaklık farkı oturma çarpanını değiştirmez", fn: () => {
+        const d1 = GrainPhysics.estimateBulkDensity({ moistureWb: 0.12, tempC: 10, compactionMax: 0.03, days: 20 });
+        const d2 = GrainPhysics.estimateBulkDensity({ moistureWb: 0.16, tempC: 30, compactionMax: 0.03, days: 20 });
+        return { pass: approx(d1.densityMultiplier, d2.densityMultiplier, 1e-9), detail: `m1=${d1.densityMultiplier.toFixed(6)} | m2=${d2.densityMultiplier.toFixed(6)}` };
+      }},
+      { id: "P-17", mod: "grain_physics", name: "Sıfır gün (Δt=0) için s=0 ve V_post=V_ref", fn: () => {
+        const s = GrainPhysics.computeSettlement({ compactionMax: 0.04, days: 0, referenceVolumeM3: 900, heightReflectsSettlement: false });
+        return { pass: s.settlementRatio === 0 && approx(s.postSettlementVolumeM3, 900), detail: `s=${s.settlementRatio} | V_post=${r2(s.postSettlementVolumeM3)}` };
+      }},
+      { id: "P-18", mod: "grain_physics", name: "Negatif referenceVolumeM3 hata fırlatır", fn: () => expectThrow(() => GrainPhysics.computeSettlement({ compactionMax: 0.02, days: 10, referenceVolumeM3: -1 }), "V < 0") },
+      { id: "P-19", mod: "grain_physics", name: "NaN tempC hata fırlatır", fn: () => expectThrow(() => GrainPhysics.estimateBulkDensity({ tempC: NaN }), "NaN tempC") },
+
+      // Kütle Dengesi & Karşılaştırma (16)
+      { id: "M-01", mod: "mass_balance", name: "Sabit nemde kütle dengesi korunur", fn: () => {
+        const b = MassBalance.computeBalance({ startWetKg: 10000, inWetKg: 2000, outWetKg: 1000, wInitial: 0.13, wIn: 0.13, wOut: 0.13, wCurrent: 0.13 });
+        return { pass: approx(b.expectedWetKg, 11000) && approx(b.waterLossKg, 0), detail: `Beklenen: 11000 | Gerçekleşen: ${r2(b.expectedWetKg)}` };
+      }},
+      { id: "M-02", mod: "mass_balance", name: "Nem uzlaştırmasında kuru madde korunur, kayıp=0", fn: () => {
+        const b = MassBalance.computeBalance({ startWetKg: 10000, inWetKg: 0, outWetKg: 0, wInitial: 0.15, wIn: 0.15, wOut: 0.15, wCurrent: 0.12 });
+        const expWet = 8500 / 0.88;
+        return { pass: approx(b.expectedDryKg, 8500) && approx(b.expectedWetKg, expWet) && b.waterLossKg > 0 && b.dryMatterLossKg === 0, detail: `Kuru=${r2(b.expectedDryKg)} | Islak=${r2(b.expectedWetKg)}` };
+      }},
+      { id: "M-03", mod: "mass_balance", name: "Nem artışında su kazanımı pozitif olur", fn: () => {
+        const b = MassBalance.computeBalance({ startWetKg: 10000, inWetKg: 0, outWetKg: 0, wInitial: 0.12, wIn: 0.12, wOut: 0.12, wCurrent: 0.14 });
+        return { pass: b.waterGainKg > 0 && b.waterLossKg === 0, detail: `Kazanım=${r2(b.waterGainKg)} | Kayıp=${r2(b.waterLossKg)}` };
+      }},
+      { id: "M-04", mod: "mass_balance", name: "Farklı w0/wIn/wOut nemlerinde kuru madde korunumu", fn: () => {
+        const expDry = 20000 * 0.86 + 5000 * 0.84 - 2000 * 0.88;
+        const b = MassBalance.computeBalance({ startWetKg: 20000, inWetKg: 5000, outWetKg: 2000, wInitial: 0.14, wIn: 0.16, wOut: 0.12, wCurrent: 0.13 });
+        return { pass: approx(b.expectedDryKg, expDry), detail: `Beklenen: ${r2(expDry)} | Gerçekleşen: ${r2(b.expectedDryKg)}` };
+      }},
+      { id: "M-05", mod: "mass_balance", name: "Sıfır stokta tüm kütleler 0", fn: () => {
+        const b = MassBalance.computeBalance({ startWetKg: 0, inWetKg: 0, outWetKg: 0, wInitial: 0.13, wIn: 0.13, wOut: 0.13, wCurrent: 0.13 });
+        return { pass: approx(b.expectedWetKg, 0) && approx(b.expectedDryKg, 0), detail: `Beklenen: 0 | Gerçekleşen: ${r2(b.expectedWetKg)}` };
+      }},
+      { id: "M-06", mod: "mass_balance", name: "Kuru madde çıkışı mevcut envanteri aşarsa hata fırlatır", fn: () => expectThrow(() => MassBalance.computeBalance({ startWetKg: 500, inWetKg: 0, outWetKg: 1000, wInitial: 0.13, wIn: 0.13, wOut: 0.13, wCurrent: 0.13 }), "dry overflow") },
+      { id: "M-07", mod: "mass_balance", name: "Negatif giriş kütlesi hata fırlatır", fn: () => expectThrow(() => MassBalance.computeBalance({ startWetKg: 500, inWetKg: -10, outWetKg: 0, wInitial: 0.13, wIn: 0.13, wOut: 0.13, wCurrent: 0.13 }), "in < 0") },
+      { id: "M-08", mod: "mass_balance", name: "Determinizm: aynı girdilerde birebir aynı çıktı", fn: () => {
+        const p = { startWetKg: 35000, inWetKg: 5000, outWetKg: 2000, wInitial: 0.14, wIn: 0.15, wOut: 0.12, wCurrent: 0.13 };
+        const a = MassBalance.computeBalance(p);
+        const b = MassBalance.computeBalance(p);
+        return { pass: a.expectedWetKg === b.expectedWetKg && a.expectedDryKg === b.expectedDryKg, detail: `A=${r2(a.expectedWetKg)} | B=${r2(b.expectedWetKg)}` };
+      }},
+      { id: "M-09", mod: "mass_balance", name: "Su çıkışı mevcut su envanterini aşarsa hata fırlatır", fn: () => expectThrow(() => MassBalance.computeBalance({ startWetKg: 1000, inWetKg: 0, outWetKg: 500, wInitial: 0.05, wIn: 0.05, wOut: 0.90, wCurrent: 0.05 }), "water overflow") },
+      { id: "M-10", mod: "mass_balance", name: "Sıfır nemli stoktan ıslak çıkış hata fırlatır", fn: () => expectThrow(() => MassBalance.computeBalance({ startWetKg: 1000, inWetKg: 0, outWetKg: 100, wInitial: 0.0, wIn: 0.0, wOut: 0.2, wCurrent: 0.0 }), "zero water stock") },
+      { id: "M-11", mod: "mass_balance", name: "expectedDryKg + expectedWaterKg = expectedWetKg", fn: () => {
+        const b = MassBalance.computeBalance({ startWetKg: 10000, inWetKg: 2000, outWetKg: 1000, wInitial: 0.14, wIn: 0.16, wOut: 0.12, wCurrent: 0.14 });
+        const sum = b.expectedDryKg + b.expectedWaterKg;
+        return { pass: approx(sum, b.expectedWetKg), detail: `Toplam=${r2(sum)} | Islak=${r2(b.expectedWetKg)}` };
+      }},
+      { id: "C-01", mod: "comparison", name: "Varsayılan değerlerde geometrik kütle ve stok uyumu", fn: () => {
+        const g = GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: 10, heapMode: "flat" });
+        const d = GrainPhysics.estimateBulkDensity({ moistureWb: 0.13, rho0: 780, wRef: 0.13, alphaW: -300, compactionMax: 0.02, days: 0, tempC: 20, referenceVolumeM3: g.effectiveVolume });
+        const geomMass = g.effectiveVolume * d.effectiveDensity;
+        const b = MassBalance.computeBalance({ startWetKg: geomMass, inWetKg: 0, outWetKg: 0, wInitial: 0.13, wIn: 0.13, wOut: 0.13, wCurrent: 0.13 });
+        return { pass: approx(geomMass, b.expectedWetKg, 1e-2), detail: `Geom=${r2(geomMass)} | Stok=${r2(b.expectedWetKg)}` };
+      }},
+      { id: "C-02", mod: "comparison", name: "Oturma sırasında stok kütlesi korunur", fn: () => {
+        const g = GeometryEngine.calculateVolume({
+          type: "cylindrical",
+          radius: 6,
+          maxHeight: 15,
+          fillHeight: 10,
+          heapMode: "flat",
+          heightRef: "mean"
+        });
+        const V_pre = g.effectiveVolume;
+        const dFalse = GrainPhysics.estimateBulkDensity({
+          moistureWb: 0.13,
+          rho0: 780,
+          wRef: 0.13,
+          alphaW: -300,
+          compactionMax: 0.02,
+          days: 30,
+          tempC: 20,
+          heightReflectsSettlement: false,
+          referenceVolumeM3: V_pre
+        });
+        const V_post = dFalse.postSettlementVolumeM3;
+        const dTrue = GrainPhysics.estimateBulkDensity({
+          moistureWb: 0.13,
+          rho0: 780,
+          wRef: 0.13,
+          alphaW: -300,
+          compactionMax: 0.02,
+          days: 30,
+          tempC: 20,
+          heightReflectsSettlement: true,
+          referenceVolumeM3: V_post
+        });
+        const M_false = dFalse.apparentDensity * dFalse.volumeUsedInMassM3;
+        const M_true = dTrue.apparentDensity * dTrue.volumeUsedInMassM3;
+        const bal = MassBalance.computeBalance({
+          startWetKg: M_false,
+          inWetKg: 0,
+          outWetKg: 0,
+          wInitial: 0.13,
+          wIn: 0.13,
+          wOut: 0.13,
+          wCurrent: 0.13
+        });
+        const M_balance = bal.expectedWetKg;
+        const sameMass = approx(M_false, M_true, 0.001);
+        const matchesBalance = approx(M_false, M_balance, 0.001) && approx(M_true, M_balance, 0.001);
+        const volDecreasedAndDensityIncreased = V_post < V_pre && dFalse.apparentDensity > dFalse.baseDensity && dTrue.apparentDensity > dTrue.baseDensity;
+        return {
+          pass: sameMass && matchesBalance && volDecreasedAndDensityIncreased,
+          detail: `V_pre=${V_pre.toFixed(3)} | V_post=${V_post.toFixed(3)} | rho_base=${dFalse.baseDensity.toFixed(3)} | rho_apparent=${dFalse.apparentDensity.toFixed(3)} | M_false=${M_false.toFixed(3)} | M_true=${M_true.toFixed(3)} | M_balance=${M_balance.toFixed(3)}`
+        };
+      }},
+      { id: "C-03", mod: "comparison", name: "Apex modunda effectiveMeanHeight < fillHeight", fn: () => {
+        const g = GeometryEngine.calculateVolume({ radius: 6, maxHeight: 20, fillHeight: 10, heapMode: "peak", heightRef: "apex", angleOfReposeDeg: 25 });
+        return { pass: g.effectiveMeanHeight < 10, detail: `h_apex=10,00 | h_mean=${r2(g.effectiveMeanHeight)}` };
+      }},
+      { id: "C-04", mod: "comparison", name: "NaN doluluk yüksekliği hata fırlatır", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ radius: 6, maxHeight: 15, fillHeight: NaN }), "NaN fillHeight") },
+      { id: "C-05", mod: "comparison", name: "Dikdörtgen depoda krater modu hata fırlatır", fn: () => expectThrow(() => GeometryEngine.calculateVolume({ type: "rectangular", length: 10, width: 10, maxHeight: 15, fillHeight: 5, heapMode: "crater" }), "rect crater") }
+    ];
+
+    return defs.map(t => {
+      try {
+        const res = t.fn();
+        return { ...t, pass: Boolean(res.pass), detail: res.detail };
+      } catch (e) {
+        return { ...t, pass: false, detail: `Beklenmeyen hata: ${e.message}` };
+      }
+    });
+  }
+
+  return Object.freeze({ runAll });
+})();
+
+/* ============================================================================
+ * ARAYÜZ BAĞLANTISI
+ * ============================================================================ */
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => Number(v).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function toggleGeometryFields() {
+  const isCyl = $("siloType").value === "cylindrical";
+  $("wrapRadius").classList.toggle("hidden", !isCyl);
+  $("wrapLength").classList.toggle("hidden", isCyl);
+  $("wrapWidth").classList.toggle("hidden", isCyl);
+}
+
+function updateUI() {
+  toggleGeometryFields();
+  const vBox = $("validationBox");
+  const kpi = $("kpiGrid");
+  const detail = $("detailBox");
+  vBox.innerHTML = "";
+  kpi.innerHTML = "";
+  detail.textContent = "";
+
+  try {
+    const type = $("siloType").value;
+    const hInitial = parseFloat($("hInitial").value);
+    const hCurrent = parseFloat($("hCurrent").value);
+    const heightReflectsSettlement = $("heightReflectsSettlement").checked;
+
+    const geomBase = {
+      type,
+      radius: type === "cylindrical" ? parseFloat($("radius").value) : NaN,
+      length: type === "rectangular" ? parseFloat($("length").value) : NaN,
+      width: type === "rectangular" ? parseFloat($("width").value) : NaN,
+      maxHeight: parseFloat($("maxHeight").value),
+      heapMode: $("heapMode").value,
+      heightRef: $("heightRef").value,
+      angleOfReposeDeg: parseFloat($("angleOfRepose").value)
+    };
+
+    const geomInitial = GeometryEngine.calculateVolume({ ...geomBase, fillHeight: hInitial });
+    const geomCurrent = GeometryEngine.calculateVolume({ ...geomBase, fillHeight: hCurrent });
+
+    const wInitial = parseFloat($("wInitial").value);
+    const wIn = parseFloat($("wIn").value);
+    const wOut = parseFloat($("wOut").value);
+    const wCurrent = parseFloat($("wCurrent").value);
+
+    const phys = GrainPhysics.estimateBulkDensity({
+      moistureWb: wCurrent,
+      rho0: parseFloat($("rho0").value),
+      wRef: 0.13,
+      alphaW: parseFloat($("alphaW").value),
+      compactionMax: parseFloat($("compaction").value),
+      days: parseFloat($("days").value),
+      tempC: parseFloat($("tempC").value),
+      heightReflectsSettlement,
+      referenceVolumeM3: geomCurrent.effectiveVolume
+    });
+
+    const bal = MassBalance.computeBalance({
+      startWetKg: parseFloat($("mStart").value),
+      inWetKg: parseFloat($("mIn").value),
+      outWetKg: parseFloat($("mOut").value),
+      wInitial,
+      wIn,
+      wOut,
+      wCurrent
+    });
+
+    const geomMassKg = phys.volumeUsedInMassM3 * phys.effectiveDensity;
+    const diffKg = geomMassKg - bal.expectedWetKg;
+    const diffPct = bal.expectedWetKg > 0 ? (diffKg / bal.expectedWetKg) * 100 : (geomMassKg > 0 ? Infinity : 0);
+
+    const alertCls = Math.abs(diffPct) < 1 ? "ok" : "warn";
+    vBox.innerHTML = `<div class="alert ${alertCls}">
+      <strong>Model Sonuçları Arasındaki Tutarsızlık (Otomatik Düzeltme Yok):</strong> Geometrik kütle (${fmt(geomMassKg, 1)} kg) ile stok dengesi (${fmt(bal.expectedWetKg, 1)} kg) arasındaki fark
+      <strong>${diffKg >= 0 ? "+" : ""}${fmt(diffKg, 1)} kg</strong> (${Number.isFinite(diffPct) ? (diffPct >= 0 ? "+" : "") + fmt(diffPct, 2) + "%" : "N/A"}).
+      Model: <code>${geomCurrent.modelLabel}</code> | Uzlaştırma: <code>${bal.reconciliationLabel}</code>.
+    </div>`;
+
+    const cards = [
+      ["Referans Geometrik Hacim", `${fmt(phys.referenceGeometricVolumeM3)} m³`, `h0 hacmi: ${fmt(geomInitial.effectiveVolume)} m³`],
+      ["Oturma Sonrası Etkin Hacim", `${fmt(phys.postSettlementVolumeM3)} m³`, `Kütlede kullanılan: ${fmt(phys.volumeUsedInMassM3)} m³`],
+      ["Taban Yoğunluğu (ρ_base)", `${fmt(phys.baseDensity)} kg/m³`, `Oturma oranı s: %${fmt(phys.settlementRatio * 100, 3)}`],
+      ["Oturma Sonrası Görünür Yoğunluk", `${fmt(phys.apparentDensity)} kg/m³`, `Çarpan: ${fmt(phys.densityMultiplier, 4)}×`],
+      ["Geometrik Kütle (M_geometry)", `${fmt(geomMassKg, 1)} kg`, `V_used × ρ_apparent`],
+      ["Beklenen Islak Stok", `${fmt(bal.expectedWetKg, 1)} kg`, `Kuru: ${fmt(bal.expectedDryKg, 1)} kg | Su: ${fmt(bal.expectedWaterKg, 1)} kg`],
+      ["Su Uzlaştırma (Artış / Azalma)", `${fmt(bal.waterGainKg, 1)} / ${fmt(bal.waterLossKg, 1)} kg`, `Kuru madde kaybı: ${fmt(bal.dryMatterLossKg, 1)} kg (varsayım)`],
+      ["Tutarsızlık (ΔM)", `${diffKg >= 0 ? "+" : ""}${fmt(diffKg, 1)} kg`, Number.isFinite(diffPct) ? `${diffPct >= 0 ? "+" : ""}${fmt(diffPct, 2)}%` : "Tanımsız"]
+    ];
+    kpi.innerHTML = cards.map(([l, v, s]) =>
+      `<div class="kpi"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-sub">${s}</div></div>`
+    ).join("");
+
+    detail.textContent =
+      `Özet: taban_tabakası=${fmt(geomCurrent.baseLayerHeight, 2)} m | h_mean_eff=${fmt(geomCurrent.effectiveMeanHeight, 2)} m | h_apex_computed=${fmt(geomCurrent.computedApexHeight, 2)} m | ` +
+      `heightReflectsSettlement=${heightReflectsSettlement} | Kuru madde envanteri=${fmt(bal.expectedDryKg, 1)} kg | Su envanteri=${fmt(bal.expectedWaterKg, 1)} kg.`;
+  } catch (err) {
+    vBox.innerHTML = `<div class="alert err"><strong>Doğrulama Hatası:</strong> ${err.message}</div>`;
+  }
+}
+
+function renderTests() {
+  const results = TestRunner.runAll();
+  const passed = results.filter(r => r.pass).length;
+  const failed = results.length - passed;
+  $("testSummary").textContent = `${results.length} TEST | ${passed} PASS | ${failed} FAIL`;
+  $("testBody").innerHTML = results.map(r => `
+    <tr>
+      <td class="mono">${r.id}</td>
+      <td class="mono">${r.mod}</td>
+      <td>${r.name}</td>
+      <td><span class="pill ${r.pass ? "pass" : "fail"}">${r.pass ? "PASS" : "FAIL"}</span></td>
+      <td class="mono">${r.detail}</td>
+    </tr>
+  `).join("");
+}
+
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", updateUI);
+  el.addEventListener("change", updateUI);
+});
+$("btnRunTests").addEventListener("click", renderTests);
+
+updateUI();
+renderTests();
+</script>
+</body>
+</html>
