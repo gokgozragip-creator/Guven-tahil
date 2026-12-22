@@ -1,23 +1,6 @@
-# GÜVEN-TAHIL v10
-## Physics-Based Grain Storage Volume and Mass Balance Demonstration Model
-
-**GÜVEN-TAHIL** is an open, auditable and testable demonstration model developed to examine volume calculations and mass balance in grain storage systems.
-
-### Current capabilities
-
-- Cylindrical and rectangular storage geometries
-- Flat-surface and conical-top grain pile configurations
-- Grain pile volume calculations
-- Average and peak height distinction
-- Pile angle and moisture-density relationship
-- Temperature and settlement/compaction effects
-- Separation of wet mass, dry matter and water mass
-- Initial stock, inflow and outflow accounting
-- Physical boundary and invalid geometry checks
-
 ### Internal testing
 
-The model's internal consistency is checked using **54 automated unit tests**.
+The model includes a suite of **54 automated unit tests** designed to check internal consistency.
 
 ### Model status and limitations
 
@@ -43,7 +26,8 @@ Researchers, institutions and grain storage operators interested in pilot calibr
 
 ### Version
 
-- Version: 10
+- Archived release: 10.0.1
+- Computational model: 10.0.0
 - Status: Demonstration model
 - Calibration: Pending
 - Test suite: 54 automated unit tests
